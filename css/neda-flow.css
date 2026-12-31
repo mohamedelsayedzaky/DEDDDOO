@@ -20,12 +20,20 @@
 @keyframes neda-message-arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #galaxyScreen{z-index:510;background:#040309}
 #galaxyFrame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#040309}
-#home{transition:opacity .68s ease,transform .82s cubic-bezier(.2,.75,.25,1),filter .68s ease}
-#home.neda-home-leaving{opacity:0;transform:scale(.985);filter:blur(6px);pointer-events:none}
-.neda-flow-screen{transform:scale(.985);filter:blur(5px);transition:opacity .7s ease,transform .84s cubic-bezier(.2,.75,.25,1),filter .7s ease}
-.neda-flow-screen.is-entering{visibility:visible;opacity:0;transform:scale(1.025);filter:blur(8px);pointer-events:none}
-.neda-flow-screen.is-active{opacity:1;visibility:visible;transform:scale(1);filter:blur(0);pointer-events:auto}
-.neda-flow-screen.is-leaving{opacity:0;visibility:visible;transform:scale(.985);filter:blur(6px);pointer-events:none}
+#home{transition:opacity .68s ease,transform .82s cubic-bezier(.2,.75,.25,1)}
+#home.neda-home-leaving{opacity:0;transform:scale(.985);pointer-events:none}
+.neda-flow-screen{transform:scale(.985);transition:opacity .7s ease,transform .84s cubic-bezier(.2,.75,.25,1)}
+.neda-flow-screen.is-entering{visibility:visible;opacity:0;transform:scale(1.025);pointer-events:none}
+.neda-flow-screen.is-active{opacity:1;visibility:visible;transform:scale(1);pointer-events:auto}
+.neda-flow-screen.is-leaving{opacity:0;visibility:visible;transform:scale(.985);pointer-events:none}
+@media (hover:hover) and (pointer:fine){
+  #home{transition:opacity .68s ease,transform .82s cubic-bezier(.2,.75,.25,1),filter .68s ease}
+  #home.neda-home-leaving{filter:blur(6px)}
+  .neda-flow-screen{filter:blur(5px);transition:opacity .7s ease,transform .84s cubic-bezier(.2,.75,.25,1),filter .7s ease}
+  .neda-flow-screen.is-entering{filter:blur(8px)}
+  .neda-flow-screen.is-active{filter:blur(0)}
+  .neda-flow-screen.is-leaving{filter:blur(6px)}
+}
 @media(max-width:600px){.birthday-content{gap:clamp(10px,2.2svh,18px);max-height:calc(100svh - 36px);padding-left:16px;padding-right:16px}.portrait-wrap{max-height:53svh}.portrait{max-width:min(82vw,360px);max-height:53svh;border-radius:22px 22px 38px 22px}.message{font-size:clamp(22px,6.5vw,34px);line-height:1.52}.launch{min-width:170px;padding:12px 22px;font-size:14px}}
 @media(max-height:700px){.birthday-content{gap:10px}.portrait-wrap,.portrait{max-height:48svh}.message{font-size:clamp(21px,4vw,34px)}}
 @media(prefers-reduced-motion:reduce){.portrait-wrap,.portrait-wrap::before,.message,.launch{animation:none!important;transition:none!important}.neda-page-bloom{display:none}}

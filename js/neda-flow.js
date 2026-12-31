@@ -9,7 +9,10 @@
   let activeScreen='home',transitioning=false,galaxyStarted=false;
 
   function notifyScreen(target){
-    if(target==='birthday')window.dispatchEvent(new Event('neda:birthday-active'));
+    if(target==='birthday'){
+      window.dispatchEvent(new Event('neda:birthday-active'));
+      if(window.stopBirthdayTubes)window.stopBirthdayTubes();
+    }
     else if(window.stopNedaCelebration)window.stopNedaCelebration();
   }
   function setVisible(target){

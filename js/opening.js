@@ -31,13 +31,14 @@ deferOffscreenImages();
 let tubeBackgroundDisabled = false;
 function stopTubesBackground() {
   tubeBackgroundDisabled = true;
-  if (window.stopBirthdayTubes) { window.stopBirthdayTubes(); return; }
+  if (window.stopBirthdayTubes && window.stopBirthdayTubes !== stopTubesBackground) { window.stopBirthdayTubes(); return; }
   const canvas = $('#tubeBackground');
   if (!canvas) return;
   canvas.hidden = true;
   const gl = canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
 }
+window.stopBirthdayTubes = stopTubesBackground;
 async function initTubesBackground() {
   const canvas = $("#tubeBackground");
   if (!canvas || tubeBackgroundDisabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

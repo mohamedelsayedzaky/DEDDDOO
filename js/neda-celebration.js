@@ -10,14 +10,14 @@
     {core:'#f2fcff',colors:['#83e9ff','#50cde8','#d0f7ff']}
   ];
   let lastLaunch=0,portraitAt=0,confettiEnd=0,lastFrame=0,tapStart=null,fireworksLoop=0,started=false;
-  const resize=()=>{const dpr=Math.min(devicePixelRatio||1,isSmall?1.25:1.5);fireworksCanvas.width=innerWidth*dpr;fireworksCanvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
+  const resize=()=>{const dpr=Math.min(devicePixelRatio||1,isSmall?1:1.5);fireworksCanvas.width=innerWidth*dpr;fireworksCanvas.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)};
   resize();addEventListener('resize',resize,{passive:true});
   const portraitObserver=new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&!portraitAt){portraitAt=performance.now();birthdayWelcome.classList.add('is-portrait-moment')}},{threshold:.4});
   const portrait=document.querySelector('.portrait-wrap');
   if(portrait)portraitObserver.observe(portrait);
   const addConfetti=(x,y,color,falling=false)=>confetti.push({x,y,vx:(Math.random()-.5)*2.8,vy:falling?1.7+Math.random()*2.8:-2+Math.random()*4,rot:Math.random()*6,spin:(Math.random()-.5)*.2,life:1,color,w:2+Math.random()*3,h:8+Math.random()*9});
   const explode=(x,y,boost=false,paletteIndex=Math.floor(Math.random()*palettes.length))=>{
-    const palette=palettes[paletteIndex],count=boost?(isSmall?70:108):(isSmall?54:82),phase=Math.random()*.18;
+    const palette=palettes[paletteIndex],count=boost?(isSmall?46:108):(isSmall?30:82),phase=Math.random()*.18;
     flashes.push({x,y,life:1});
     for(let i=0;i<count;i++){
       const angle=(i/count)*Math.PI*2+phase+(Math.random()-.5)*.025;
@@ -26,7 +26,7 @@
       particles.push({x,y,px:x,py:y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,life:.78+Math.random()*.28,decay:.007+Math.random()*.0038,gravity:.018+Math.random()*.018,drag:.985,size:.8+Math.random()*1.8,color,twinkle:i%8===0});
       if(boost&&i%17===0)addConfetti(x,y,palette.colors[i%palette.colors.length]);
     }
-    const cap=isSmall?560:920;if(particles.length>cap)particles.splice(0,particles.length-cap);
+    const cap=isSmall?300:920;if(particles.length>cap)particles.splice(0,particles.length-cap);
   };
   birthdayWelcome.addEventListener('pointerdown',event=>{if(event.isPrimary)tapStart={id:event.pointerId,x:event.clientX,y:event.clientY}},{passive:true});
   birthdayWelcome.addEventListener('pointerup',event=>{
@@ -43,8 +43,8 @@
     const w=innerWidth,h=innerHeight,dt=lastFrame?Math.min(2,(now-lastFrame)/16.667):1;lastFrame=now;
     const portraitSeen=portraitAt>0,age=portraitSeen?now-portraitAt:0,boost=portraitSeen&&age<5200,stream=portraitSeen&&age>300&&welcomeHero&&welcomeHero.getBoundingClientRect().top>=-2;
     ctx.clearRect(0,0,w,h);
-    const interval=boost?(isSmall?310:220):(isSmall?650:560);
-    if(now-lastLaunch>interval&&rockets.length<(boost?(isSmall?8:12):(isSmall?6:9))){
+    const interval=boost?(isSmall?420:220):(isSmall?650:560);
+    if(now-lastLaunch>interval&&rockets.length<(boost?(isSmall?5:12):(isSmall?4:9))){
       lastLaunch=now;
       const paletteIndex=Math.floor(Math.random()*palettes.length),palette=palettes[paletteIndex];
       rockets.push({x:w*(.08+Math.random()*.84),y:h+14,vx:(Math.random()-.5)*.9,vy:(-6.2-Math.random()*2.6)*(boost?1.06:1),target:h*(.1+Math.random()*.36),paletteIndex,color:palette.colors[Math.floor(Math.random()*palette.colors.length)],trail:[]});
@@ -72,7 +72,7 @@
       if(p.life<=0)particles.splice(i,1);
     }
     ctx.restore();
-    if(stream&&now>confettiEnd){confettiEnd=now+(isSmall?90:65);addConfetti(Math.random()*w,-16,['#83e9ff','#ff83b9','#f6d28a','#fff4df'][Math.floor(Math.random()*4)],true)}
+    if(stream&&now>confettiEnd){confettiEnd=now+(isSmall?160:65);addConfetti(Math.random()*w,-16,['#83e9ff','#ff83b9','#f6d28a','#fff4df'][Math.floor(Math.random()*4)],true)}
     for(let i=confetti.length-1;i>=0;i--){
       const p=confetti[i];p.x+=(p.vx+Math.sin(now/550+p.rot)*.45)*dt;p.y+=p.vy*dt;p.rot+=p.spin*dt;p.life-=p.y>h+24?.04*dt:.001*dt;
       ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
