@@ -217,14 +217,8 @@ function updateHourglass(remaining) {
   $('#hourglass').classList.toggle('is-running', running);
   $('#hourglass').setAttribute('aria-label', fraction <= 0 ? 'الساعة الرملية فرغت، وصل يوم الميلاد' : 'الرمل المتبقي حتى عيد الميلاد');
 }
-let autoOpened = false;
 function showBirthdayScreen(x = window.innerWidth / 2, y = window.innerHeight / 2) {
   window.dispatchEvent(new CustomEvent('neda:show-birthday', { detail: { x, y } }));
-}
-function openWhenDue(remaining) {
-  if (autoOpened || remaining > 0) return;
-  autoOpened = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => showBirthdayScreen()));
 }
 function tickOpening() {
   const remaining = Math.max(0, birthdayAt.getTime() - Date.now());
@@ -244,16 +238,42 @@ function tickOpening() {
     node.closest('.count-cell').style.setProperty('--count-color', colors[index]);
     setCountdownDigits(node, String(values[index]).padStart(2, '0'));
   });
-  openWhenDue(remaining);
 }
 tickOpening();
 setInterval(tickOpening, 1000);
-const msToBirthday = birthdayAt.getTime() - Date.now();
-if (msToBirthday > 0 && msToBirthday < 2147483647) setTimeout(tickOpening, msToBirthday + 40);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tickOpening(); });
 $('#startBtn')?.addEventListener('click', (event) => {
   showBirthdayScreen(event.clientX, event.clientY);
 });
+// Birthday music: starts after load, loops, and falls back to the first user gesture when autoplay is blocked.
+(function setupBirthdayMusic() {
+  const music = document.createElement('audio');
+  music.id = 'birthdayMusic';
+  music.loop = true;
+  music.preload = 'none';
+  music.src = 'assets/audio/happy-birthday.mp3';
+  document.body.appendChild(music);
+  let started = false;
+  const tryPlay = () => {
+    if (started) return;
+    const p = music.play();
+    if (!p || typeof p.then !== 'function') { started = true; return; }
+    p.then(() => { started = true; })
+      .catch(() => {
+        const startOnGesture = () => {
+          document.removeEventListener('pointerdown', startOnGesture, true);
+          document.removeEventListener('keydown', startOnGesture, true);
+          const retry = music.play();
+          if (retry && retry.then) retry.then(() => { started = true; }).catch(() => {});
+        };
+        document.addEventListener('pointerdown', startOnGesture, true);
+        document.addEventListener('keydown', startOnGesture, true);
+      });
+  };
+  const afterLoad = () => window.setTimeout(tryPlay, 600);
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
+})();
 
 
 
