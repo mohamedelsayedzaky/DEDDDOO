@@ -239,7 +239,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) tick
 $('#startBtn')?.addEventListener('click', (event) => {
   showBirthdayScreen(event.clientX, event.clientY);
 });
-// Birthday music: starts after load, loops, and falls back to the first user gesture when autoplay is blocked.
+// Birthday music: starts when GO opens the birthday screen, loops until the page closes.
 (function setupBirthdayMusic() {
   const music = document.createElement('audio');
   music.id = 'birthdayMusic';
@@ -264,15 +264,14 @@ $('#startBtn')?.addEventListener('click', (event) => {
         document.addEventListener('keydown', startOnGesture, true);
       });
   };
-  const afterLoad = () => window.setTimeout(tryPlay, 600);
-  if (document.readyState === 'complete') afterLoad();
-  else window.addEventListener('load', afterLoad, { once: true });
+  window.addEventListener('neda:show-birthday', tryPlay, { once: true });
+  if (location.hash === '#birthday') window.addEventListener('pointerdown', tryPlay, { once: true, capture: true });
 })();
 // Warm the HTTP cache for the galaxy iframe so opening it later feels instant.
 window.addEventListener('neda:birthday-active', () => {
   const idle = window.requestIdleCallback || (fn => window.setTimeout(fn, 900));
   idle(() => {
-    fetch('galaxy.html', { cache: 'default' }).catch(() => {});
+    fetch('galaxy.html?v=full-6', { cache: 'default' }).catch(() => {});
     fetch('https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js', { cache: 'default' }).catch(() => {});
   });
 }, { once: true });
