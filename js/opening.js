@@ -51,6 +51,13 @@ async function initTubesBackground() {
         lights: { intensity: 200, colors: ["#ffd397", "#ff76b9", "#a98be8", "#f5d8e5"] }
       }
     });
+    const three = window.birthdayTubeBackground?.three;
+    if (three) {
+      const dpr = window.devicePixelRatio || 1;
+      three.minPixelRatio = Math.min(dpr, 1);
+      three.maxPixelRatio = Math.min(dpr, 1.25);
+      if (typeof three.resize === 'function') three.resize();
+    }
     let lastUserMove = performance.now(), cursor = { x: window.innerWidth / 2, y: window.innerHeight / 2 }, cursorPointerType = "mouse", lastTouchAt = -Infinity, touchStart = null, touchDragged = false, touchCanRandomize = false;
     let idleTarget = null, idleFrom = null, idleStarted = 0, idleDuration = 0, idleFrameTimer = 0, idleStartTimer = 0;
     const dispatchCursor = (x, y) => {
@@ -142,20 +149,19 @@ async function initTubesBackground() {
 function scheduleTubesBackground() {
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent)
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!isIOS) {
-    initTubesBackground();
-    return;
-  }
+  const delay = isIOS ? 500 : 250;
 
-  // Let Safari paint the page first; starting WebGL competes with first render on iOS.
+  // Start WebGL only after the page has loaded so it never competes with first paint.
   const startWhenVisible = () => {
     if (document.hidden) {
       document.addEventListener('visibilitychange', startWhenVisible, { once: true });
       return;
     }
-    window.setTimeout(initTubesBackground, 500);
+    window.setTimeout(initTubesBackground, delay);
   };
-  requestAnimationFrame(() => requestAnimationFrame(startWhenVisible));
+  const afterLoad = () => requestAnimationFrame(() => requestAnimationFrame(startWhenVisible));
+  if (document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
 }
 scheduleTubesBackground();
 const birthdayAt = new Date('2027-01-01T00:00:00+02:00');
@@ -210,6 +216,15 @@ function updateHourglass(remaining) {
   $('#hourglass').classList.toggle('is-running', running);
   $('#hourglass').setAttribute('aria-label', fraction <= 0 ? 'الساعة الرملية فرغت، وصل يوم الميلاد' : 'الرمل المتبقي حتى عيد الميلاد');
 }
+let autoOpened = false;
+function showBirthdayScreen(x = window.innerWidth / 2, y = window.innerHeight / 2) {
+  window.dispatchEvent(new CustomEvent('neda:show-birthday', { detail: { x, y } }));
+}
+function openWhenDue(remaining) {
+  if (autoOpened || remaining > 0) return;
+  autoOpened = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => showBirthdayScreen()));
+}
 function tickOpening() {
   const remaining = Math.max(0, birthdayAt.getTime() - Date.now());
   updateHourglass(remaining);
@@ -228,17 +243,15 @@ function tickOpening() {
     node.closest('.count-cell').style.setProperty('--count-color', colors[index]);
     setCountdownDigits(node, String(values[index]).padStart(2, '0'));
   });
+  openWhenDue(remaining);
 }
 tickOpening();
 setInterval(tickOpening, 1000);
+const msToBirthday = birthdayAt.getTime() - Date.now();
+if (msToBirthday > 0 && msToBirthday < 2147483647) setTimeout(tickOpening, msToBirthday + 40);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tickOpening(); });
 $('#startBtn')?.addEventListener('click', (event) => {
-  window.dispatchEvent(new CustomEvent('neda:show-birthday', { detail: { x: event.clientX, y: event.clientY } }));
-  const prank = $('#goPrank');
-  if (!prank) return;
-  prank.hidden = false;
-  prank.classList.add('is-visible');
-  clearTimeout(window.nedaPrankTimeout);
-  window.nedaPrankTimeout = setTimeout(() => { prank.classList.remove('is-visible'); prank.hidden = true; }, 3500);
+  showBirthdayScreen(event.clientX, event.clientY);
 });
 
 
