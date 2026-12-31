@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Serif+Arabic:wght@400;500;600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/opening.css?v=full-4">
-  <link rel="stylesheet" href="css/neda-flow.css?v=full-4"><script src="js/opening.js?v=full-4" defer></script><script src="js/neda-celebration.js?v=full-4" defer></script><script src="js/neda-flow.js?v=full-4" defer></script>
+  <link rel="stylesheet" href="css/opening.css?v=full-5">
+  <link rel="stylesheet" href="css/neda-flow.css?v=full-5"><script src="js/opening.js?v=full-5" defer></script><script src="js/neda-celebration.js?v=full-5" defer></script><script src="js/neda-flow.js?v=full-5" defer></script>
 </head>
 <body class="premiere-body neda-page">
   <div class="ambient" aria-hidden="true"><div class="grain"></div><div class="glow"></div><canvas id="tubeBackground"></canvas><div id="stars"></div></div>
@@ -40,8 +40,12 @@
       </div>
       <div class="hourglass-wrap" id="hourglass" role="img" aria-label="الساعة الرملية حتى عيد الميلاد">
         <svg class="hourglass-svg" viewBox="0 0 100 120" aria-hidden="true">
-          <path class="hourglass-top-sand" id="hourglassTopSand" d="M28 16H72L52 57H48Z"/>
-          <path class="hourglass-bottom-sand" id="hourglassBottomSand" d="M28 104H72L52 104H48Z"/>
+          <defs>
+            <clipPath id="hgTopClip"><path d="M28 16H72L53 55Q50 60 47 55L28 16Z"/></clipPath>
+            <clipPath id="hgBottomClip"><path d="M47 65Q50 60 53 65L72 104H28L47 65Z"/></clipPath>
+          </defs>
+          <rect class="hourglass-top-sand" id="hourglassTopSand" x="24" y="60" width="52" height="0" clip-path="url(#hgTopClip)"/>
+          <rect class="hourglass-bottom-sand" id="hourglassBottomSand" x="24" y="104" width="52" height="0" clip-path="url(#hgBottomClip)"/>
           <path class="hourglass-glass" d="M28 16H72L53 55Q50 60 47 55L28 16ZM47 65Q50 60 53 65L72 104H28L47 65Z"/>
           <path class="hourglass-stream" id="hourglassStream" d="M50 59V72"/>
           <path class="hourglass-frame" d="M22 11H78M22 109H78"/>

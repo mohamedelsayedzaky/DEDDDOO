@@ -63,7 +63,7 @@
   }
   window.addEventListener('neda:show-birthday',()=>transitionTo('birthday'));
   galaxyButton?.addEventListener('click',()=>{
-    if(!galaxyStarted){galaxyStarted=true;galaxyFrame.src='galaxy.html'}
+    if(!galaxyStarted){galaxyStarted=true;galaxyFrame.src='galaxy.html?v=full-5'}
     transitionTo('galaxy');
   });
   if(location.hash==='#birthday'){

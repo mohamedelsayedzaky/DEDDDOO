@@ -55,8 +55,9 @@ async function initTubesBackground() {
     const three = window.birthdayTubeBackground?.three;
     if (three) {
       const dpr = window.devicePixelRatio || 1;
-      three.minPixelRatio = Math.min(dpr, 1);
-      three.maxPixelRatio = Math.min(dpr, 1.25);
+      const lightGpu = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+      three.minPixelRatio = Math.min(dpr, lightGpu ? 0.8 : 1);
+      three.maxPixelRatio = Math.min(dpr, lightGpu ? 0.8 : 1.25);
       if (typeof three.resize === 'function') three.resize();
     }
     let lastUserMove = performance.now(), cursor = { x: window.innerWidth / 2, y: window.innerHeight / 2 }, cursorPointerType = "mouse", lastTouchAt = -Infinity, touchStart = null, touchDragged = false, touchCanRandomize = false;
@@ -195,24 +196,17 @@ function setCountdownDigits(element, value) {
   });
   element.dataset.previousValue = value; element.setAttribute('aria-label', value);
 }
-function depthForAreaFraction(amount, height, wideWidth, narrowWidth) {
-  if (amount <= 0) return 0;
-  if (amount >= 1) return height;
-  const taper = (wideWidth - narrowWidth) / height;
-  const fullArea = ((wideWidth + narrowWidth) * height) / 2;
-  const discriminant = Math.max(0, wideWidth ** 2 - 2 * taper * fullArea * amount);
-  return (wideWidth - Math.sqrt(discriminant)) / taper;
-}
 function updateHourglass(remaining) {
   const total = birthdayAt.getTime() - hourglassStartsAt.getTime();
   const fraction = Math.max(0, Math.min(1, remaining / total));
-  const topDepth = depthForAreaFraction(fraction, 41, 44, 4);
-  const topY = 16 + topDepth, inset = topDepth * (20 / 41);
-  const leftX = 28 + inset, rightX = 72 - inset;
-  const bottomDepth = depthForAreaFraction(1 - fraction, 39, 44, 6);
-  const bottomY = 104 - bottomDepth, bottomInset = bottomDepth * (19 / 39);
-  $('#hourglassTopSand').setAttribute('d', `M28 16H72L${rightX.toFixed(2)} ${topY.toFixed(2)}L${leftX.toFixed(2)} ${topY.toFixed(2)}Z`);
-  $('#hourglassBottomSand').setAttribute('d', `M28 104H72L${(50 + bottomInset).toFixed(2)} ${bottomY.toFixed(2)}L${(50 - bottomInset).toFixed(2)} ${bottomY.toFixed(2)}Z`);
+  const topHeight = fraction * 44;
+  const topSand = $('#hourglassTopSand');
+  topSand.setAttribute('y', String(60 - topHeight));
+  topSand.setAttribute('height', String(topHeight));
+  const bottomHeight = (1 - fraction) * 39;
+  const bottomSand = $('#hourglassBottomSand');
+  bottomSand.setAttribute('y', String(104 - bottomHeight));
+  bottomSand.setAttribute('height', String(bottomHeight));
   const running = Date.now() >= hourglassStartsAt.getTime() && remaining > 0;
   $('#hourglass').classList.toggle('is-running', running);
   $('#hourglass').setAttribute('aria-label', fraction <= 0 ? 'الساعة الرملية فرغت، وصل يوم الميلاد' : 'الرمل المتبقي حتى عيد الميلاد');
@@ -274,6 +268,14 @@ $('#startBtn')?.addEventListener('click', (event) => {
   if (document.readyState === 'complete') afterLoad();
   else window.addEventListener('load', afterLoad, { once: true });
 })();
+// Warm the HTTP cache for the galaxy iframe so opening it later feels instant.
+window.addEventListener('neda:birthday-active', () => {
+  const idle = window.requestIdleCallback || (fn => window.setTimeout(fn, 900));
+  idle(() => {
+    fetch('galaxy.html', { cache: 'default' }).catch(() => {});
+    fetch('https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js', { cache: 'default' }).catch(() => {});
+  });
+}, { once: true });
 
 
 
